@@ -95,7 +95,7 @@ def build_forecasts(history, games, model, old_ledger, check_started, generated)
 
 
 def build_league_forecasts(history, games, model, old_ledger, check_started, generated):
-    """Home-oriented picks with immutable first-pregame records."""
+    """Home-oriented picks with immutable first-pregame records and saved baseline."""
     ledger = dict(old_ledger)
     projections = {}
     for game, features in pregame_rows([*history, *games]):
@@ -104,7 +104,8 @@ def build_league_forecasts(history, games, model, old_ledger, check_started, gen
         tip = datetime.fromisoformat(game["tip"])
         if tip <= generated:
             continue
-        entry = {**prediction(model, features), "generated": generated.isoformat(), "tip": game["tip"]}
+        entry = {**prediction(model, features), "generated": generated.isoformat(), "tip": game["tip"],
+                 "baseline_probability": model["models"]["home_rate"]}
         projections[game["id"]] = entry
         if timedelta(0) < tip - check_started <= timedelta(hours=24):
             ledger.setdefault(game["id"], entry)

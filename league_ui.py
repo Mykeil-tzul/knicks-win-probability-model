@@ -29,7 +29,9 @@ def team_metrics(games, ledger):
         margin = game["home_score"]-game["away_score"]
         rows.append({"correct": (entry["home_probability"] >= .5) == (margin > 0),
                      "brier": (entry["home_probability"]-(margin > 0))**2,
-                     "margin_error": abs(entry["home_margin"]-margin)})
+                     "margin_error": abs(entry["home_margin"]-margin),
+                     "baseline_brier": (entry["baseline_probability"]-(margin > 0))**2 if "baseline_probability" in entry else float("nan"),
+                     "baseline_correct": float((entry["baseline_probability"] >= .5) == (margin > 0)) if "baseline_probability" in entry else float("nan")})
     return pd.DataFrame(rows)
 
 
@@ -152,6 +154,15 @@ def render_league(season, artifact):
     two.metric("Live W/L accuracy",f"{live.correct.mean():.1%}" if len(live) else "Pending")
     three.metric("Live margin MAE",f"{live.margin_error.mean():.2f} points" if len(live) else "Pending")
     four.metric("Live Brier error",f"{live.brier.mean():.3f}" if len(live) else "Pending")
+    paired = live.dropna(subset=["baseline_brier"]) if len(live) else live
+    if len(paired):
+        st.write(f"Paired live comparison · {len(paired)} games with a baseline saved pregame")
+        st.dataframe(pd.DataFrame([
+            {"Method": "Model", "W/L accuracy": paired.correct.mean(), "Brier error": paired.brier.mean()},
+            {"Method": "Home-team baseline", "W/L accuracy": paired.baseline_correct.mean(), "Brier error": paired.baseline_brier.mean()},
+        ]), hide_index=True)
+    else:
+        st.info("Paired baseline results are pending. New forecasts save the baseline before tipoff; older records are not backfilled.")
     st.caption("Only the first saved pick within 24 hours before tipoff is graded. Changed tipoffs invalidate old picks. "
                "League-wide tracking begins with this expansion. Earlier final scores have no retrospective forecast record.")
 

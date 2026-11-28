@@ -52,6 +52,7 @@ class LeagueTests(unittest.TestCase):
         self.assertFalse(ledger)
         _,ledger=build_league_forecasts([], [game],MODEL,{},before,before)
         self.assertIn("new",ledger)
+        self.assertEqual(ledger["new"]["baseline_probability"],MODEL["models"]["home_rate"])
         stored=json.loads(json.dumps(ledger))
         _,unchanged=build_league_forecasts([], [game],MODEL,ledger,before,before)
         self.assertEqual(stored,unchanged)

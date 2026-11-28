@@ -1,5 +1,13 @@
 # NBA Matchup Lab · Knicks Corner
 
+## The project in plain English
+
+Choose two NBA teams to estimate who is more likely to win and the expected points difference. Knicks Corner keeps the fan experience in its own tab. A 60% win chance still means the other side wins about four times in ten if probabilities are well calibrated.
+
+**Historical testing and live results are different.** Historical scores use games after model training. Live scores must use a forecast saved before the scheduled tipoff. Games without a valid saved forecast are excluded, rather than filled in after the result is known.
+
+The hourly refresh saves pregame forecasts. The live report now compares the model with a home-team baseline on exactly the same eligible games. Baseline probabilities are saved with new forecasts; earlier records without them remain unpaired. Postponed games with changed tipoff times are excluded until a valid record exists. GitHub schedules can be delayed, so a scheduled workflow is not a guarantee of hourly delivery.
+
 **[Open the live dashboard](https://knicks-win-probability-model-bymt.streamlit.app/)**
 
 I started this project as a Knicks win predictor. I expanded the same repo so anyone can explore a matchup between any two NBA teams, see a win probability and expected point margin, and check how the models performed on later games.
